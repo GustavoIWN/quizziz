@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avaliação de Múltipla Escolha</title>
+    <style>
+        /* Estilos CSS melhorados */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f5;
+            color: #4a4a4a;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            color: #1a237e;
+            font-size: 2.5em;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .aluno-info {
+            font-size: 1.1em;
+            color: #757575;
+            margin-top: 10px;
+        }
+        
+        .materia-titulo {
+            font-size: 1.8em;
+            color: #00796b;
+            margin-top: 40px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #00796b;
+            padding-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .pergunta-container {
+            margin-bottom: 25px;
+            padding: 25px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+            transition: all 0.3s ease;
+        }
+
+        .pergunta-container:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .pergunta-enunciado {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #34495e;
+        }
+        
+        .opcoes-container label {
+            display: block;
+            margin-bottom: 12px;
+            cursor: pointer;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #e9ecef;
+            border: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .opcoes-container label:hover {
+            background-color: #cfd8dc;
+            transform: scale(1.01);
+        }
+        
+        .opcoes-container input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+            accent-color: #1a237e;
+        }
+
+        .btn-enviar {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2em;
+            color: #fff;
+            background-color: #1a237e;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 40px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            font-weight: bold;
+        }
+
+        .btn-enviar:hover {
+            background-color: #283593;
+            transform: translateY(-2px);
+        }
+        
+        #resultado {
+            margin-top: 35px;
+            font-size: 1.5em;
+            font-weight: bold;
+            text-align: center;
+            padding: 25px;
+            border-radius: 8px;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #a5d6a7;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <p class="aluno-info">
+                <strong>Nome:</strong> Gustavo Weis Novacki<br>
+                <strong>Número de Chamada:</strong> 11
+            </p>
+            <h1>Avaliação de Múltipla Escolha</h1>
+        </header>
+
+        <form id="avaliacao-form">
+            <div id="perguntas-container"></div>
+            
+            <button type="button" class="btn-enviar" onclick="enviarAvaliacao()">Enviar</button>
+        </form>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        const perguntas = [
+            // Biologia
+            {
+                materia: "Biologia",
+                enunciado: "Qual organela celular é responsável pela produção de energia na forma de ATP?",
+                alternativas: [
+                    { texto: "Núcleo", correta: false },
+                    { texto: "Mitocôndria", correta: true },
+                    { texto: "Ribossomo", correta: false },
+                    { texto: "Complexo de Golgi", correta: false }
+                ]
+            },
+            {
+                materia: "Biologia",
+                enunciado: "Qual a função principal da clorofila em plantas?",
+                alternativas: [
+                    { texto: "Absorver oxigênio", correta: false },
+                    { texto: "Produzir glicose na fotossíntese", correta: true },
+                    { texto: "Realizar a respiração celular", correta: false },
+                    { texto: "Armazenar água", correta: false }
+                ]
+            },
+            {
+                materia: "Biologia",
+                enunciado: "O que é um organismo heterotrófico?",
+                alternativas: [
+                    { texto: "Aquele que produz seu próprio alimento", correta: false },
+                    { texto: "Aquele que se alimenta de outros seres vivos", correta: true },
+                    { texto: "Aquele que vive em ambientes aquáticos", correta: false },
+                    { texto: "Aquele que não possui núcleo celular", correta: false }
+                ]
+            },
+            
+            // Matemática
+            {
+                materia: "Matemática",
+                enunciado: "Qual é o valor de x na equação 2x + 5 = 15?",
+                alternativas: [
+                    { texto: "5", correta: true },
+                    { texto: "10", correta: false },
+                    { texto: "2", correta: false },
+                    { texto: "20", correta: false }
+                ]
+            },
+            {
+                materia: "Matemática",
+                enunciado: "Qual a área de um quadrado com lado de 4 cm?",
+                alternativas: [
+                    { texto: "8 cm²", correta: false },
+                    { texto: "12 cm²", correta: false },
+                    { texto: "16 cm²", correta: true },
+                    { texto: "4 cm²", correta: false }
+                ]
+            },
+            {
+                materia: "Matemática",
+                enunciado: "O que é um número primo?",
+                alternativas: [
+                    { texto: "Um número divisível apenas por 1 e por ele mesmo", correta: true },
+                    { texto: "Um número ímpar", correta: false },
+                    { texto: "Qualquer número inteiro positivo", correta: false },
+                    { texto: "Um número divisível por 2", correta: false }
+                ]
+            },
+            
+            // Português
+            {
+                materia: "Português",
+                enunciado: "Qual a classe de palavras que dá nome a seres, objetos e lugares?",
+                alternativas: [
+                    { texto: "Verbo", correta: false },
+                    { texto: "Adjetivo", correta: false },
+                    { texto: "Substantivo", correta: true },
+                    { texto: "Advérbio", correta: false }
+                ]
+            },
+            {
+                materia: "Português",
+                enunciado: "Qual é o sujeito da oração: 'O sol brilha intensamente.'?",
+                alternativas: [
+                    { texto: "brilha intensamente", correta: false },
+                    { texto: "o sol", correta: true },
+                    { texto: "intensamente", correta: false },
+                    { texto: "não há sujeito", correta: false }
+                ]
+            },
+            {
+                materia: "Português",
+                enunciado: "Qual a função do ponto de interrogação?",
+                alternativas: [
+                    { texto: "Indicar uma pausa longa", correta: false },
+                    { texto: "Expressar uma emoção forte", correta: false },
+                    { texto: "Introduzir uma citação", correta: false },
+                    { texto: "Indicar uma pergunta", correta: true }
+                ]
+            },
+            
+            // Química
+            {
+                materia: "Química",
+                enunciado: "Qual o símbolo químico do ouro?",
+                alternativas: [
+                    { texto: "Ag", correta: false },
+                    { texto: "Au", correta: true },
+                    { texto: "O", correta: false },
+                    { texto: "Fe", correta: false }
+                ]
+            },
+            {
+                materia: "Química",
+                enunciado: "O que é um átomo?",
+                alternativas: [
+                    { texto: "A menor partícula de uma substância", correta: false },
+                    { texto: "A unidade fundamental da matéria", correta: true },
+                    { texto: "Uma célula viva", correta: false },
+                    { texto: "Um tipo de energia", correta: false }
+                ]
+            },
+            {
+                materia: "Química",
+                enunciado: "Qual a fórmula química da água?",
+                alternativas: [
+                    { texto: "H₂O", correta: true },
+                    { texto: "CO₂", correta: false },
+                    { texto: "NaCl", correta: false },
+                    { texto: "O₂", correta: false }
+                ]
+            },
+
+            // Física
+            {
+                materia: "Física",
+                enunciado: "Qual a unidade de medida de força no Sistema Internacional (SI)?",
+                alternativas: [
+                    { texto: "Joule", correta: false },
+                    { texto: "Watt", correta: false },
+                    { texto: "Newton", correta: true },
+                    { texto: "Ampère", correta: false }
+                ]
+            },
+            {
+                materia: "Física",
+                enunciado: "O que é a gravidade?",
+                alternativas: [
+                    { texto: "A força que mantém os planetas em órbita", correta: true },
+                    { texto: "A velocidade da luz", correta: false },
+                    { texto: "A energia de um corpo em movimento", correta: false },
+                    { texto: "A resistência do ar", correta: false }
+                ]
+            },
+            {
+                materia: "Física",
+                enunciado: "Qual a Terceira Lei de Newton?",
+                alternativas: [
+                    { texto: "Lei da Inércia", correta: false },
+                    { texto: "Lei Fundamental da Dinâmica", correta: false },
+                    { texto: "Lei da Ação e Reação", correta: true },
+                    { texto: "Lei da Gravitação Universal", correta: false }
+                ]
+            },
+            
+            // Educação Física
+            {
+                materia: "Educação Física",
+                enunciado: "Qual esporte é conhecido como 'esporte do século'?",
+                alternativas: [
+                    { texto: "Futebol", correta: true },
+                    { texto: "Basquete", correta: false },
+                    { texto: "Vôlei", correta: false },
+                    { texto: "Natação", correta: false }
+                ]
+            },
+            {
+                materia: "Educação Física",
+                enunciado: "O que significa 'aquecimento' no contexto de uma atividade física?",
+                alternativas: [
+                    { texto: "A etapa final de uma atividade", correta: false },
+                    { texto: "O alongamento antes do exercício", correta: false },
+                    { texto: "Preparação do corpo para o exercício", correta: true },
+                    { texto: "Exercícios de alta intensidade", correta: false }
+                ]
+            },
+            {
+                materia: "Educação Física",
+                enunciado: "Qual o principal benefício do alongamento?",
+                alternativas: [
+                    { texto: "Aumento da frequência cardíaca", correta: false },
+                    { texto: "Diminuição da flexibilidade", correta: false },
+                    { texto: "Aumento da força muscular", correta: false },
+                    { texto: "Aumento da flexibilidade e prevenção de lesões", correta: true }
+                ]
+            },
+            
+            // Ensino Religioso
+            {
+                materia: "Ensino Religioso",
+                enunciado: "Qual o livro sagrado do Islã?",
+                alternativas: [
+                    { texto: "Bíblia", correta: false },
+                    { texto: "Torá", correta: false },
+                    { texto: "Corão", correta: true },
+                    { texto: "Vedas", correta: false }
+                ]
+            },
+            {
+                materia: "Ensino Religioso",
+                enunciado: "Qual o nome do fundador do Budismo?",
+                alternativas: [
+                    { texto: "Jesus Cristo", correta: false },
+                    { texto: "Maomé", correta: false },
+                    { texto: "Sidhartha Gautama", correta: true },
+                    { texto: "Abraão", correta: false }
+                ]
+            },
+            {
+                materia: "Ensino Religioso",
+                enunciado: "Qual o principal símbolo do Cristianismo?",
+                alternativas: [
+                    { texto: "A Estrela de Davi", correta: false },
+                    { texto: "A Cruz", correta: true },
+                    { texto: "A Lua Crescente", correta: false },
+                    { texto: "O Om", correta: false }
+                ]
+            },
+
+            // História
+            {
+                materia: "História",
+                enunciado: "Em que ano o Brasil foi descoberto?",
+                alternativas: [
+                    { texto: "1492", correta: false },
+                    { texto: "1500", correta: true },
+                    { texto: "1822", correta: false },
+                    { texto: "1889", correta: false }
+                ]
+            },
+            {
+                materia: "História",
+                enunciado: "Quem liderou a Revolução Francesa?",
+                alternativas: [
+                    { texto: "Napoleão Bonaparte", correta: false },
+                    { texto: "Robespierre", correta: true },
+                    { texto: "Rei Luís XVI", correta: false },
+                    { texto: "Oliver Cromwell", correta: false }
+                ]
+            },
+            {
+                materia: "História",
+                enunciado: "Qual império foi responsável pela construção das pirâmides do Egito?",
+                alternativas: [
+                    { texto: "Império Romano", correta: false },
+                    { texto: "Império Persa", correta: false },
+                    { texto: "Império Otomano", correta: false },
+                    { texto: "Império Egípcio Antigo", correta: true }
+                ]
+            },
+
+            // Filosofia
+            {
+                materia: "Filosofia",
+                enunciado: "Quem é considerado o 'pai da filosofia'?",
+                alternativas: [
+                    { texto: "Platão", correta: false },
+                    { texto: "Sócrates", correta: false },
+                    { texto: "Tales de Mileto", correta: true },
+                    { texto: "Aristóteles", correta: false }
+                ]
+            },
+            {
+                materia: "Filosofia",
+                enunciado: "Qual a principal ideia do mito da caverna de Platão?",
+                alternativas: [
+                    { texto: "A importância da democracia", correta: false },
+                    { texto: "A diferença entre o mundo real e o mundo das ideias", correta: true },
+                    { texto: "A origem do universo", correta: false },
+                    { texto: "A ética no convívio social", correta: false }
+                ]
+            },
+            {
+                materia: "Filosofia",
+                enunciado: "O que significa o termo 'ética'?",
+                alternativas: [
+                    { texto: "Estudo da beleza", correta: false },
+                    { texto: "Estudo dos princípios morais", correta: true },
+                    { texto: "Estudo da mente humana", correta: false },
+                    { texto: "Estudo do conhecimento", correta: false }
+                ]
+            },
+
+            // Artes
+            {
+                materia: "Artes",
+                enunciado: "Qual movimento artístico se caracteriza por pinturas com pinceladas rápidas e a valorização da luz e cor?",
+                alternativas: [
+                    { texto: "Cubismo", correta: false },
+                    { texto: "Impressionismo", correta: true },
+                    { texto: "Abstracionismo", correta: false },
+                    { texto: "Renascimento", correta: false }
+                ]
+            },
+            {
+                materia: "Artes",
+                enunciado: "Quem pintou 'O Grito'?",
+                alternativas: [
+                    { texto: "Pablo Picasso", correta: false },
+                    { texto: "Claude Monet", correta: false },
+                    { texto: "Vincent van Gogh", correta: false },
+                    { texto: "Edvard Munch", correta: true }
+                ]
+            },
+            {
+                materia: "Artes",
+                enunciado: "Qual o principal objetivo da arte rupestre?",
+                alternativas: [
+                    { texto: "Decorar cavernas", correta: false },
+                    { texto: "Expressar crenças e registrar o cotidiano", correta: true },
+                    { texto: "Criar uma linguagem escrita", correta: false },
+                    { texto: "Contar histórias", correta: false }
+                ]
+            },
+
+            // Sociologia
+            {
+                materia: "Sociologia",
+                enunciado: "O que é 'socialização'?",
+                alternativas: [
+                    { texto: "O processo de convivência em sociedade", correta: false },
+                    { texto: "A ação de compartilhar bens com outros", correta: false },
+                    { texto: "O processo de aprendizado da cultura de uma sociedade", correta: true },
+                    { texto: "A criação de leis para a sociedade", correta: false }
+                ]
+            },
+            {
+                materia: "Sociologia",
+                enunciado: "Qual o nome do autor que propôs a teoria do 'Fato Social'?",
+                alternativas: [
+                    { texto: "Karl Marx", correta: false },
+                    { texto: "Max Weber", correta: false },
+                    { texto: "Émile Durkheim", correta: true },
+                    { texto: "Auguste Comte", correta: false }
+                ]
+            },
+            {
+                materia: "Sociologia",
+                enunciado: "O que é 'cultura' para a sociologia?",
+                alternativas: [
+                    { texto: "Apreciação por artes e literatura", correta: false },
+                    { texto: "Um conjunto de valores e costumes de uma sociedade", correta: true },
+                    { texto: "A organização política de um país", correta: false },
+                    { texto: "A produção de bens e serviços", correta: false }
+                ]
+            },
+
+            // Geografia
+            {
+                materia: "Geografia",
+                enunciado: "Qual o nome da linha imaginária que divide a Terra em hemisfério norte e sul?",
+                alternativas: [
+                    { texto: "Trópico de Câncer", correta: false },
+                    { texto: "Meridiano de Greenwich", correta: false },
+                    { texto: "Linha do Equador", correta: true },
+                    { texto: "Trópico de Capricórnio", correta: false }
+                ]
+            },
+            {
+                materia: "Geografia",
+                enunciado: "O que são 'fusos horários'?",
+                alternativas: [
+                    { texto: "Divisões territoriais", correta: false },
+                    { texto: "Zonas de tempo padronizadas", correta: true },
+                    { texto: "Tipos de clima", correta: false },
+                    { texto: "Cursos de rios", correta: false }
+                ]
+            },
+            {
+                materia: "Geografia",
+                enunciado: "Qual o maior deserto do mundo?",
+                alternativas: [
+                    { texto: "Deserto do Saara", correta: false },
+                    { texto: "Deserto de Gobi", correta: false },
+                    { texto: "Deserto da Antártida", correta: true },
+                    { texto: "Deserto do Atacama", correta: false }
+                ]
+            }
+        ];
+
+        const perguntasContainer = document.getElementById('perguntas-container');
+        let materiaAtual = "";
+
+        function mostraPerguntas() {
+            perguntas.forEach((pergunta, index) => {
+                if (pergunta.materia !== materiaAtual) {
+                    const tituloMateria = document.createElement('h3');
+                    tituloMateria.classList.add('materia-titulo');
+                    tituloMateria.textContent = pergunta.materia;
+                    perguntasContainer.appendChild(tituloMateria);
+                    materiaAtual = pergunta.materia;
+                }
+                
+                const perguntaDiv = document.createElement('div');
+                perguntaDiv.classList.add('pergunta-container');
+
+                const enunciado = document.createElement('p');
+                enunciado.classList.add('pergunta-enunciado');
+                enunciado.textContent = `${index + 1}. ${pergunta.enunciado}`;
+                perguntaDiv.appendChild(enunciado);
+
+                const opcoesContainer = document.createElement('div');
+                opcoesContainer.classList.add('opcoes-container');
+                mostraAlternativas(pergunta.alternativas, index, opcoesContainer);
+
+                perguntaDiv.appendChild(opcoesContainer);
+                perguntasContainer.appendChild(perguntaDiv);
+            });
+        }
+
+        function mostraAlternativas(alternativas, perguntaIndex, container) {
+            alternativas.forEach((alternativa, alternativaIndex) => {
+                const label = document.createElement('label');
+                
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = `pergunta-${perguntaIndex}`;
+                input.value = alternativaIndex;
+                
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(alternativa.texto));
+                
+                container.appendChild(label);
+            });
+        }
+
+        function enviarAvaliacao() {
+            let pontuacao = 0;
+            const form = document.getElementById('avaliacao-form');
+
+            perguntas.forEach((pergunta, index) => {
+                const nomeRadio = `pergunta-${index}`;
+                const radioSelecionado = form.querySelector(`input[name="${nomeRadio}"]:checked`);
+                
+                if (radioSelecionado) {
+                    const indiceAlternativa = parseInt(radioSelecionado.value);
+                    
+                    if (pergunta.alternativas[indiceAlternativa].correta) {
+                        pontuacao++;
+                    }
+                }
+            });
+
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.textContent = `Avaliação concluída! Você acertou ${pontuacao} de ${perguntas.length} perguntas.`;
+            resultadoDiv.style.display = 'block';
+            
+            const btnEnviar = document.querySelector('.btn-enviar');
+            btnEnviar.disabled = true;
+        }
+
+        window.onload = mostraPerguntas;
+    </script>
+
+</body>
+</html>
